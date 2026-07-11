@@ -1,0 +1,6 @@
+# Repository-scoped Codex defaults for Gitea.
+# Keep this file about runtime behavior, not engineering knowledge. Put durable
+# repo guidance in AGENTS.md and repeatable workflows in .codex/skills.
+
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"

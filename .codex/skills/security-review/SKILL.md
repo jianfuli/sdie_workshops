@@ -238,7 +238,7 @@ const securityHeaders = [
 - [ ] User-provided HTML sanitized
 - [ ] CSP headers configured
 - [ ] No unvalidated dynamic content rendering
-- [ ] React's built-in XSS protection used
+- [ ] Framework or template escaping is preserved for dynamic content
 
 ### 6. CSRF Protection
 

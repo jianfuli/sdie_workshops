@@ -1,0 +1,62 @@
+# Project-local Codex command policy.
+# Rules only control commands that need to run outside the sandbox.
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "prompt",
+    justification = "Pushing changes affects shared remote state; confirm the target branch first.",
+)
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "Do not discard worktree changes. Ask the user before any destructive reset.",
+)
+
+prefix_rule(
+    pattern = ["rm"],
+    decision = "forbidden",
+    justification = "Use non-destructive cleanup or ask for explicit approval before deleting files.",
+)
+
+prefix_rule(
+    pattern = ["npm", "install"],
+    decision = "prompt",
+    justification = "Dependency installs can change package-lock.json and should be task-scoped.",
+)
+
+prefix_rule(
+    pattern = ["npm", "update"],
+    decision = "prompt",
+    justification = "Dependency updates must be intentional and reviewed.",
+)
+
+prefix_rule(
+    pattern = ["go", "get"],
+    decision = "prompt",
+    justification = "Go dependency changes must be intentional and reviewed.",
+)
+
+prefix_rule(
+    pattern = ["go", "mod", "tidy"],
+    decision = "prompt",
+    justification = "go.mod/go.sum changes should only happen when required by the task.",
+)
+
+prefix_rule(
+    pattern = ["bash"],
+    decision = "prompt",
+    justification = "Broad shell entry points should be reviewed before running outside the sandbox.",
+)
+
+prefix_rule(
+    pattern = ["sh"],
+    decision = "prompt",
+    justification = "Broad shell entry points should be reviewed before running outside the sandbox.",
+)
+
+prefix_rule(
+    pattern = ["zsh"],
+    decision = "prompt",
+    justification = "Broad shell entry points should be reviewed before running outside the sandbox.",
+)

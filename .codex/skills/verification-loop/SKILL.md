@@ -1,127 +1,59 @@
 ---
 name: verification-loop
-description: "A comprehensive verification system for Claude Code sessions."
+description: Gitea-specific verification workflow for selecting focused build, test, lint, generated-file, and diff checks before finishing a Codex task.
 metadata:
-  origin: ECC
+  origin: codex-gitea
 ---
 
-# Verification Loop Skill
+# Gitea Verification Loop
 
-A comprehensive verification system for Claude Code sessions.
+Use this skill near the end of a code change, before a PR summary, or whenever
+the user asks whether the work is ready.
 
-## When to Use
+## Choose Checks By Change Type
 
-Invoke this skill:
-- After completing a feature or significant code change
-- Before creating a PR
-- When you want to ensure quality gates pass
-- After refactoring
+- Go backend behavior: run `make test#TestName` for focused coverage, or
+  `make test-backend` for broader risk.
+- Frontend unit behavior: run `make test-frontend`.
+- API behavior: run focused integration tests such as
+  `make test-sqlite#TestName`; if Swagger changed, run generation/validation.
+- User-visible flows: consider `make test-e2e-sqlite#TestName`.
+- Backend lint or consistency risk: run `make lint-backend` or
+  `make checks-backend`.
+- Frontend lint or asset consistency risk: run `make lint-frontend` or
+  `make checks-frontend`.
+- Template formatting risk: run `make fmt` or `make lint-templates` when
+  appropriate.
 
-## Verification Phases
+Do not default to the largest suite. Pick the smallest set that covers the
+changed behavior and risk.
 
-### Phase 1: Build Verification
-```bash
-# Check if project builds
-npm run build 2>&1 | tail -20
-# OR
-pnpm build 2>&1 | tail -20
-```
+## Generated Files
 
-If build fails, STOP and fix before continuing.
+Check whether the task requires updates to generated or derived files:
 
-### Phase 2: Type Check
-```bash
-# TypeScript projects
-npx tsc --noEmit 2>&1 | head -30
+- Swagger template output for API changes.
+- Bindata or public assets when source assets change.
+- SVG assets when icon source changes.
+- Frontend build outputs only when the repo workflow expects them.
 
-# Python projects
-pyright . 2>&1 | head -30
-```
+Do not create generated-file churn unrelated to the task.
 
-Report all type errors. Fix critical ones before continuing.
+## Diff Review
 
-### Phase 3: Lint Check
-```bash
-# JavaScript/TypeScript
-npm run lint 2>&1 | head -30
+Before finishing:
 
-# Python
-ruff check . 2>&1 | head -30
-```
+- Inspect `git diff --stat` and changed filenames.
+- Confirm no unrelated user changes were edited or reverted.
+- Look for dependency drift in `go.mod`, `go.sum`, `package.json`, and
+  `package-lock.json`.
+- Look for accidental locale changes outside `options/locale/locale_en-US.ini`.
+- Check for secrets, tokens, private keys, or credential-like values.
 
-### Phase 4: Test Suite
-```bash
-# Run tests with coverage
-npm run test -- --coverage 2>&1 | tail -50
-
-# Check coverage threshold
-# Target: 80% minimum
-```
+## Final Report
 
 Report:
-- Total tests: X
-- Passed: X
-- Failed: X
-- Coverage: X%
 
-### Phase 5: Security Scan
-```bash
-# Check for secrets
-grep -rn "sk-" --include="*.ts" --include="*.js" . 2>/dev/null | head -10
-grep -rn "api_key" --include="*.ts" --include="*.js" . 2>/dev/null | head -10
-
-# Check for console.log
-grep -rn "console.log" --include="*.ts" --include="*.tsx" src/ 2>/dev/null | head -10
-```
-
-### Phase 6: Diff Review
-```bash
-# Show what changed
-git diff --stat
-git diff HEAD~1 --name-only
-```
-
-Review each changed file for:
-- Unintended changes
-- Missing error handling
-- Potential edge cases
-
-## Output Format
-
-After running all phases, produce a verification report:
-
-```
-VERIFICATION REPORT
-==================
-
-Build:     [PASS/FAIL]
-Types:     [PASS/FAIL] (X errors)
-Lint:      [PASS/FAIL] (X warnings)
-Tests:     [PASS/FAIL] (X/Y passed, Z% coverage)
-Security:  [PASS/FAIL] (X issues)
-Diff:      [X files changed]
-
-Overall:   [READY/NOT READY] for PR
-
-Issues to Fix:
-1. ...
-2. ...
-```
-
-## Continuous Mode
-
-For long sessions, run verification every 15 minutes or after major changes:
-
-```markdown
-Set a mental checkpoint:
-- After completing each function
-- After finishing a component
-- Before moving to next task
-
-Run: /verify
-```
-
-## Integration with Hooks
-
-This skill complements PostToolUse hooks but provides deeper verification.
-Hooks catch issues immediately; this skill provides comprehensive review.
+- Commands run and their result.
+- Checks skipped and why.
+- Any remaining risk or follow-up.

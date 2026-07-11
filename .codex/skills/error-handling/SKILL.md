@@ -164,45 +164,12 @@ export async function POST(req: NextRequest) {
 }
 ```
 
-### React Error Boundary
+### Frontend Error Display
 
-```typescript
-import { Component, ErrorInfo, ReactNode } from 'react'
-
-interface Props {
-  fallback: ReactNode
-  onError?: (error: Error, info: ErrorInfo) => void
-  children: ReactNode
-}
-
-interface State {
-  hasError: boolean
-  error: Error | null
-}
-
-export class ErrorBoundary extends Component<Props, State> {
-  state: State = { hasError: false, error: null }
-
-  static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error }
-  }
-
-  componentDidCatch(error: Error, info: ErrorInfo) {
-    this.props.onError?.(error, info)
-    console.error('Unhandled React error:', error, info)
-  }
-
-  render() {
-    if (this.state.hasError) return this.props.fallback
-    return this.props.children
-  }
-}
-
-// Usage
-<ErrorBoundary fallback={<p>Something went wrong. Please refresh.</p>}>
-  <MyComponent />
-</ErrorBoundary>
-```
+Keep browser-side error handling close to the existing Gitea pattern for the
+affected page or component. Show user-safe messages, log diagnostic details only
+where the project already does so, and preserve accessibility for visible error
+states.
 
 ## Python
 
@@ -374,4 +341,4 @@ Before merging any code that touches error handling:
 - [ ] Custom error classes extend a base `AppError` with a `code` field
 - [ ] Async functions surface errors to callers — no fire-and-forget without fallback
 - [ ] Retry logic only retries retriable errors (not 4xx client errors)
-- [ ] React components are wrapped in `ErrorBoundary` for rendering errors
+- [ ] Frontend error states are visible, accessible, and user-safe
