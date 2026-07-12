@@ -1,5 +1,5 @@
 name: change-contract
-type: application-page-contract
+type: application-page-contract # application-page-contract | service-contract | package-contract | workflow-contract
 owners:
   - backend
   - frontend
@@ -7,6 +7,8 @@ owners:
 entrypoint:
   method: GET
   path: /owner/repository/example
+  package: null
+  symbols: []
 request:
   path: {}
   query: {}
@@ -15,10 +17,14 @@ output:
   template: null
   context: {}
   response: {}
+  side_effects: []
 behaviors:
   success: []
   empty: []
   error: []
   pagination: []
+compatibility:
+  preserved: []
+  intentional_changes: []
 non_goals: []
 verification: []

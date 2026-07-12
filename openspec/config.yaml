@@ -47,6 +47,7 @@ rules:
   proposal:
     - 必须包含 Capabilities 小节，列出受影响 capability 的 kebab-case 名称。
     - 必须包含非目标，避免变更范围膨胀。
+    - 必须声明 Change Type；行为保持重构还要列出 Preserved Behaviors。
   specs:
     - 使用 OpenSpec delta 格式：ADDED/MODIFIED/REMOVED Requirements。
     - 每个 Requirement 必须至少包含一个 #### Scenario。
@@ -54,9 +55,10 @@ rules:
   bdd:
     - 场景使用领域语言并覆盖主路径和关键边界，不描述内部调用细节。
   apl-contract:
-    - 明确请求、输出、分页、空状态和错误语义，并在并行实现前冻结。
+    - 明确 HTTP、任务或 package 入口、输入、输出、副作用、兼容性和错误语义，并在并行实现前冻结。
   tasks:
     - 任务要能被产品、后端、前端、测试拆分。
     - 完成前必须更新 verification.md。
   verification:
     - 只记录真实执行过的命令和观察结果，并列出未覆盖风险。
+    - 行为保持重构必须记录修改前基线、修改后对比和依赖边界证据。

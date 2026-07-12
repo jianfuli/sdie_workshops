@@ -19,7 +19,7 @@
 ## 常用命令
 
 ```bash
-/Users/cds-dn-862/.asdf/shims/go test -tags 'sqlite sqlite_unlock_notify' ./tests/integration -run <TestName>
+mise exec -- go test -tags 'sqlite sqlite_unlock_notify' ./tests/integration -run <TestName>
 ```
 
 ## 完成证据

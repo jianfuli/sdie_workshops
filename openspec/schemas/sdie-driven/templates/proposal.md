@@ -2,9 +2,17 @@
 
 <!-- Explain the motivation for this change. What problem does this solve? Why now? -->
 
+## Change Type
+
+<!-- Exactly one: feature | bugfix | behavior-preserving-refactor -->
+
 ## What Changes
 
 <!-- Describe what will change. Be specific about new capabilities, modifications, or removals. -->
+
+## Preserved Behaviors
+
+<!-- For behavior-preserving-refactor, list observable behavior and compatibility surfaces that must remain unchanged. Otherwise write N/A. -->
 
 ## Non-Goals
 

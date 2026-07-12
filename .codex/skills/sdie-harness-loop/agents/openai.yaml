@@ -1,0 +1,4 @@
+interface:
+  display_name: "SDIE Harness Loop"
+  short_description: "Deliver brownfield changes with SDIE evidence"
+  default_prompt: "Use $sdie-harness-loop to deliver this Gitea feature, bug fix, or behavior-preserving refactor with OpenSpec artifacts and verification evidence."

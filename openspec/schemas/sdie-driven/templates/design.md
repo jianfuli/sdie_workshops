@@ -14,6 +14,14 @@
 
 <!-- Key design decisions and rationale -->
 
+## Current And Target Boundaries
+
+<!-- For refactors: current dependencies, target ownership, and incremental move sequence. Otherwise write N/A. -->
+
+## Compatibility
+
+<!-- Inputs, outputs, side effects, errors, configuration, and source interfaces that remain stable or intentionally change. -->
+
 ## Risks / Trade-offs
 
 <!-- Known risks and trade-offs -->

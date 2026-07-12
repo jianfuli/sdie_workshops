@@ -27,6 +27,30 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+type errorSender struct {
+	err error
+}
+
+func (s *errorSender) Send(_ string, _ []string, _ io.WriterTo) error {
+	return s.err
+}
+
+func TestSendTestMail(t *testing.T) {
+	originalMailService, originalSender := setting.MailService, Sender
+	defer func() {
+		setting.MailService = originalMailService
+		Sender = originalSender
+	}()
+
+	setting.MailService = nil
+	assert.NoError(t, SendTestMail("user@example.com"))
+
+	expected := fmt.Errorf("send failed")
+	setting.MailService = &setting.Mailer{FromName: "Gitea", FromEmail: "gitea@example.com"}
+	Sender = &errorSender{err: expected}
+	assert.ErrorContains(t, SendTestMail("user@example.com"), expected.Error())
+}
+
 const subjectTpl = `
 {{.SubjectPrefix}}[{{.Repo}}] @{{.Doer.Name}} #{{.Issue.Index}} - {{.Issue.Title}}
 `
@@ -91,7 +115,7 @@ func TestComposeIssueCommentMessage(t *testing.T) {
 	}, "en-US", recipients, false, "issue comment")
 	assert.NoError(t, err)
 	assert.Len(t, msgs, 2)
-	gomailMsg := msgs[0].ToMessage()
+	gomailMsg := msgs[0]
 	replyTo := gomailMsg.GetHeader("Reply-To")[0]
 	subject := gomailMsg.GetHeader("Subject")[0]
 
@@ -137,7 +161,7 @@ func TestComposeIssueMessage(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Len(t, msgs, 2)
 
-	gomailMsg := msgs[0].ToMessage()
+	gomailMsg := msgs[0]
 	mailto := gomailMsg.GetHeader("To")
 	subject := gomailMsg.GetHeader("Subject")
 	messageID := gomailMsg.GetHeader("Message-ID")
@@ -168,9 +192,9 @@ func TestTemplateSelection(t *testing.T) {
 	template.Must(bodyTemplates.New("issue/close").Parse("issue/close/body"))
 
 	expect := func(t *testing.T, msg *Message, expSubject, expBody string) {
-		subject := msg.ToMessage().GetHeader("Subject")
+		subject := msg.GetHeader("Subject")
 		msgbuf := new(bytes.Buffer)
-		_, _ = msg.ToMessage().WriteTo(msgbuf)
+		_, _ = msg.WriteTo(msgbuf)
 		wholemsg := msgbuf.String()
 		assert.Equal(t, []string{expSubject}, subject)
 		assert.Contains(t, wholemsg, expBody)
@@ -224,9 +248,9 @@ func TestTemplateServices(t *testing.T) {
 			Content: "test body", Comment: comment,
 		}, recipients, fromMention, "TestTemplateServices")
 
-		subject := msg.ToMessage().GetHeader("Subject")
+		subject := msg.GetHeader("Subject")
 		msgbuf := new(bytes.Buffer)
-		_, _ = msg.ToMessage().WriteTo(msgbuf)
+		_, _ = msg.WriteTo(msgbuf)
 		wholemsg := msgbuf.String()
 
 		assert.Equal(t, []string{expSubject}, subject)

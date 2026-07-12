@@ -26,6 +26,8 @@
 5. 先写测试、BDD 场景或验证清单，再改实现。
 6. 完成前运行最小有效验证，并把命令、结果、失败原因和剩余风险写回 `verification.md` 或 `tasks.md`。
 
+行为保持重构还必须读取 `openspec/guides/brownfield-refactoring.md`，在 proposal 中使用 `behavior-preserving-refactor` 分类，先记录 GREEN 行为基线，再冻结兼容接口和依赖边界。发现需要修复的行为时拆分为独立 change。
+
 `openspec/schemas/sdie-driven/` 是本仓库的 OpenSpec 标准扩展入口，也是资产依赖和模板的唯一来源；不要在 schema 外维护第二套 change 模板或流程 skill。
 
 ## SDIE 约定

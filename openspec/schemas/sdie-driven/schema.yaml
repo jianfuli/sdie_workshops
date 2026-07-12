@@ -13,7 +13,9 @@ artifacts:
 
       Sections:
       - **Why**: 1-2 sentences on the problem or opportunity. What problem does this solve? Why now?
+      - **Change Type**: Exactly one of `feature`, `bugfix`, or `behavior-preserving-refactor`.
       - **What Changes**: Bullet list of changes. Be specific about new capabilities, modifications, or removals. Mark breaking changes with **BREAKING**.
+      - **Preserved Behaviors**: For behavior-preserving refactors, list observable behavior and compatibility surfaces that must remain unchanged. Otherwise state N/A.
       - **Capabilities**: Identify which specs will be created or modified:
         - **New Capabilities**: List capabilities being introduced. Each becomes a new `specs/<name>/spec.md`. Use kebab-case names (e.g., `user-auth`, `data-export`).
         - **Modified Capabilities**: List existing capabilities whose REQUIREMENTS are changing. Only include if spec-level behavior changes (not just implementation details). Each needs a delta spec file. Check `openspec/specs/` for existing spec names. Leave empty if no requirement changes.
@@ -108,6 +110,8 @@ artifacts:
       Use the domain model's vocabulary. Cover the main path, boundaries, empty
       or error states, and pagination or navigation persistence when relevant.
       Do not encode internal implementation details.
+      For a behavior-preserving refactor, express the existing behavior that must
+      remain stable; keep dependency and package targets in design and verification.
     requires:
       - specs
 
@@ -133,6 +137,10 @@ artifacts:
       - **Migration Plan**: Steps to deploy, rollback strategy (if applicable)
       - **Open Questions**: Outstanding decisions or unknowns to resolve
 
+      For a behavior-preserving refactor also document the current dependency
+      shape, target boundary, compatibility surface, incremental move sequence,
+      and rollback point for each slice.
+
       Focus on architecture and approach, not line-by-line implementation.
       Reference the proposal for motivation and specs for requirements.
 
@@ -155,16 +163,17 @@ artifacts:
       - domain-model
       - specs
 
-  # SDIE extension: freeze the application/page boundary used by parallel slices.
+  # SDIE extension: freeze the application, page, service, or package boundary.
   - id: apl-contract
     generates: apl-contract.yaml
-    description: Application or page-layer contract shared by implementation slices
+    description: Application, page, service, or package contract shared by implementation slices
     template: apl-contract.yaml
     instruction: |
-      Freeze the smallest useful application or page-layer contract. Define the
-      route or entry point, input parameters, output or template context, error
-      and empty-state semantics, pagination behavior, owners, and non-goals.
-      Use YAML that can be reviewed by frontend, backend, and test owners.
+      Freeze the smallest useful application, page, service, or package contract.
+      Set `type` to identify the boundary and define its route, command, job, or
+      package entry point; inputs; outputs; side effects; error and empty-state
+      semantics; compatibility; owners; verification; and non-goals. Use YAML
+      that can be reviewed by all affected implementation and test owners.
     requires:
       - specs
       - hld
@@ -178,6 +187,8 @@ artifacts:
       Translate the accepted behavior and design into an ordered execution plan.
       Identify parallel slices, their frozen contracts, integration points,
       evidence expected from each slice, and remaining risks.
+      For behavior-preserving refactors use explicit Characterize, Move, Verify
+      loops. Run the narrowest relevant check after every move.
     requires:
       - bdd
       - design
@@ -199,6 +210,8 @@ artifacts:
       - Each task MUST be a checkbox: `- [ ] X.Y Task description`
       - Tasks should be small enough to complete in one session
       - Order tasks by dependency (what must be done first?)
+      - For behavior-preserving refactors, establish a GREEN behavior baseline
+        before implementation and add an explicit dependency-boundary check
 
       Example:
       ```
@@ -229,6 +242,8 @@ artifacts:
       Create the verification record before implementation, then update it with
       exact commands, observed results, failures, manual checks, and remaining
       risks. Never report an unexecuted command as passing evidence.
+      For behavior-preserving refactors record the pre-change baseline, post-move
+      comparison, compatibility result, and dependency-boundary evidence.
     requires:
       - tasks
 

@@ -1,0 +1,72 @@
+name: outbound-mail-sender
+type: package-contract
+owners:
+  - mailer
+  - test
+entrypoint:
+  package: code.gitea.io/gitea/services/mailer/sender
+  symbols:
+    - Message
+    - Sender
+    - NewMessage
+    - NewMessageFrom
+    - New
+    - Send
+    - LoginAuth
+    - NtlmAuth
+  signatures:
+    NewMessage: func NewMessage(to, subject, body string) *Message
+    NewMessageFrom: func NewMessageFrom(to, fromDisplayName, fromAddress, subject, body string) *Message
+    New: func New() Sender
+    Send: func Send(sender Sender, message *Message) error
+    LoginAuth: func LoginAuth(username, password string) smtp.Auth
+    NtlmAuth: func NtlmAuth(username, password string) smtp.Auth
+request:
+  message_fields:
+    - Info
+    - FromAddress
+    - FromDisplayName
+    - To
+    - ReplyTo
+    - Subject
+    - Date
+    - Body
+    - Headers
+  sender_method: Send(from string, to []string, msg io.WriterTo) error
+output:
+  response:
+    send: error
+    constructors: '*Message'
+    auth: smtp.Auth
+  side_effects:
+    - SMTP network transaction
+    - sendmail child process
+    - dummy transport log
+behaviors:
+  success:
+    - encode the logical message once per Send call
+    - deliver to exactly the message To address
+    - retain existing transport selection
+  empty:
+    - SendTestMail returns nil when MailService is nil
+  error:
+    - return synchronous transport errors
+    - log asynchronous transport errors at the queue boundary
+  pagination: []
+compatibility:
+  preserved:
+    - mailer.Message via type alias
+    - mailer.NewMessage and mailer.NewMessageFrom
+    - mailer.LoginAuth and mailer.NtlmAuth
+    - replaceable mailer.Sender variable
+    - all runtime mail configuration and protocol semantics
+  intentional_changes:
+    - remove mailer.Message.ToMessage because it exposes gomail
+non_goals:
+  - replace gomail
+  - redesign transport configuration
+  - change queue semantics
+verification:
+  - sender package characterization tests
+  - mailer package baseline comparison
+  - fail when any gomail import is outside services/mailer/sender

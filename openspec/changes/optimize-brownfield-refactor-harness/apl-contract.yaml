@@ -1,0 +1,53 @@
+name: brownfield-refactoring-harness
+type: workflow-contract
+owners:
+  - specification
+  - engineering
+  - test
+entrypoint:
+  command: openspec new change <change-id>
+  skill: sdie-harness-loop
+request:
+  required:
+    - change_id
+    - change_type
+    - goal
+  refactor_required:
+    - preserved_behaviors
+    - target_boundary
+    - compatibility
+    - non_goals
+output:
+  planning_root: openspec/changes/<change-id>
+  artifacts:
+    - proposal
+    - domain-model
+    - specs
+    - bdd
+    - hld
+    - apl-contract
+    - design
+    - executing-plan
+    - tasks
+    - verification
+behaviors:
+  success:
+    - follow schema-reported dependency order
+    - record actual evidence after every work loop
+  empty:
+    - mark non-applicable UI, pagination, or migration concerns explicitly
+  error:
+    - return to specification when validation contradicts intent
+    - return to design when implementation contradicts the boundary
+    - record environment failures separately from product failures
+  pagination: []
+compatibility:
+  preserved_artifact_ids: true
+  preserved_apply_gate: [tasks, verification]
+non_goals:
+  - create a second planning asset tree
+  - infer passed verification from unexecuted commands
+verification:
+  - openspec schema validate sdie-driven
+  - quick_validate.py .codex/skills/sdie-harness-loop
+  - forward-test with isolate-mailer-sender
