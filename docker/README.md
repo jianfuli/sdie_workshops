@@ -46,13 +46,24 @@ docker compose ps
 docker compose logs gitea
 ```
 
+Development commands run in one-off `dev` containers. Compose keeps the Go
+build cache, Go module cache, `node_modules`, and Python virtual environment in
+named volumes, so repeated commands do not download or rebuild unchanged
+dependencies:
+
+```sh
+docker compose run --rm dev make test-backend
+```
+
 Stop the container:
 
 ```sh
 docker compose down
 ```
 
-The compose setup uses a named volume for `/data`, so local application data is kept after `docker compose down`.
+The compose setup uses named volumes for `/data` and development caches, so
+they are kept after `docker compose down`. Running `docker compose down -v`
+deletes these volumes and their cached data.
 
 Docker image can be found on [docker hub](https://hub.docker.com/r/gitea/gitea)
 

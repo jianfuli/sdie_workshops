@@ -34,6 +34,10 @@ RUN apk --no-cache add \
     sqlite-dev \
     && rm -rf /var/cache/apk/*
 
+# Compose mounts named volumes here so one-off dev containers can reuse Go caches.
+RUN mkdir -p /tmp/go-cache /tmp/go-mod-cache \
+    && chmod 1777 /tmp/go-cache /tmp/go-mod-cache
+
 WORKDIR ${GOPATH}/src/code.gitea.io/gitea
 
 FROM dev-env AS build-env

@@ -23,6 +23,8 @@ services:
     working_dir: /go/src/code.gitea.io/gitea
     volumes:
       - .:/go/src/code.gitea.io/gitea
+      - cmm-workshop-go-build-cache:/tmp/go-cache
+      - cmm-workshop-go-mod-cache:/tmp/go-mod-cache
       - cmm-workshop-node-modules:/go/src/code.gitea.io/gitea/node_modules
       - cmm-workshop-python-venv:/go/src/code.gitea.io/gitea/.venv
 
@@ -50,5 +52,7 @@ services:
 
 volumes:
   cmm-workshop-gitea-data:
+  cmm-workshop-go-build-cache:
+  cmm-workshop-go-mod-cache:
   cmm-workshop-node-modules:
   cmm-workshop-python-venv:

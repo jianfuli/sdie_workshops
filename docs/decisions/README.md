@@ -8,6 +8,7 @@
 | ADR | 状态 | 范围 | 最近验证 |
 | --- | --- | --- | --- |
 | [0001：Tags 页面搜索](0001-tags-page-search.md) | 已采纳 | Web Tags 页面 | 2026-07-12 |
+| [0002：Actions job 状态聚合](0002-actions-job-status-aggregation.md) | 已采纳 | Actions workflow 运行状态 | 2026-07-12 |
 
 ## 约定
 
