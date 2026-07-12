@@ -1,39 +1,38 @@
 ---
 name: golang-patterns
-description: Gitea Go implementation patterns covering package placement, error handling, context, depguard constraints, and focused backend verification.
-metadata:
-  origin: codex-gitea
+description: Implement or refactor Gitea Go code using repository package ownership, context, error, configuration, JSON, dependency, and copyright conventions. Use for changes under models, modules, routers, services, cmd, or other Go packages.
 ---
 
 # Gitea Go Patterns
 
-Use this skill for Go changes in `models/`, `modules/`, `routers/`,
-`services/`, `cmd/`, and `tests/`.
+## Read First
 
-## Repository Patterns
+- Read the root and nearest nested `AGENTS.md`.
+- Read nearby Go code and tests, then the backend development guideline when a
+  package boundary or new pattern is involved.
+- Inspect `.golangci.yml` before introducing imports or patterns governed by
+  repository linters.
 
-- Follow existing package boundaries before adding new packages.
-- Keep models, service logic, route handlers, and conversion code in their
-  established layers.
-- Prefer explicit error returns with useful context.
-- Pass `context.Context` where nearby code expects it.
-- Keep exported APIs stable unless the task requires changing them.
-- New Go files use the Gitea copyright header.
+## Constraints
 
-## Lint And Dependency Constraints
+- Keep code in the owning package and preserve router, service, module, and
+  model responsibilities.
+- Pass `context.Context` through existing boundaries and use repository database
+  context helpers.
+- Wrap errors only when adding actionable context; preserve typed and sentinel
+  error behavior used by callers.
+- Use `modules/json`, Gitea configuration helpers, and existing Git wrappers.
+- Do not introduce dependencies for behavior already covered by repository
+  helpers.
+- Add the standard copyright header to new Go files.
+- Run all Go formatting, lint, build, and tests through the container workflow.
 
-- Go code is formatted with gofumpt via `make fmt`.
-- The repo lint config forbids several imports. In particular, use
-  `code.gitea.io/gitea/modules/json` instead of `encoding/json`.
-- Do not add `io/ioutil`; use `io` or `os`.
-- Do not use `gopkg.in/ini.v1` directly; use Gitea configuration helpers.
-- Do not change `go.mod` or `go.sum` unless required, and explain why.
+## Verification
 
-## Testing
+Add focused unit or integration coverage according to the changed boundary.
+Use `verification-loop` for command selection.
 
-- Add or update tests near the changed package when behavior changes.
-- Use focused tests first: `make test#TestName`.
-- Use `make test-backend` for broader backend risk.
-- Use `make test-sqlite#TestName` for integration behavior.
-- Consider `make lint-backend` or `make checks-backend` before finishing risky
-  backend changes.
+## Completion Output
+
+Report affected packages, behavior, error or compatibility implications, and
+verification results.

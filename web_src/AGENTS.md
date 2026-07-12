@@ -1,17 +1,20 @@
 # Frontend Agent Guidance
 
-This subtree contains Gitea frontend code. It uses Webpack, Vue 3 where present,
-plain JavaScript modules, htmx, CSS, Vitest with happy-dom, and Playwright e2e
-tests.
+This subtree uses Vue 3 where present, plain JavaScript modules, htmx, CSS,
+Vitest with happy-dom, and Playwright. All root guidance remains in force.
 
-- Prefer existing `web_src/js` and `web_src/css` patterns over introducing a new
-  frontend architecture.
-- Do not add frontend dependencies unless the task explicitly requires it.
-- For frontend behavior changes, start with `make test-frontend` and
-  `make lint-frontend`.
-- Use Playwright e2e only for user-visible flows, cross-page interaction, or
-  regression risk that unit tests cannot cover.
-- Keep text, accessibility labels, and responsive behavior consistent with
-  nearby components.
-- Avoid rebuilding or committing generated assets unless the source change
-  requires it.
+- Follow nearby `web_src/js` and `web_src/css` patterns; do not introduce a new
+  frontend architecture for a local change.
+- Do not add dependencies unless the task explicitly requires one.
+- Run frontend unit tests with
+  `docker compose run --rm dev make test-frontend`.
+- Run frontend lint with
+  `docker compose run --rm dev make lint-frontend` when JavaScript, Vue, or CSS
+  style risk is present.
+- Use Playwright e2e only for visible flows or cross-page behavior that unit
+  tests cannot cover.
+- Keep text, accessibility labels, keyboard behavior, and responsive behavior
+  consistent with nearby components.
+- Rebuild generated assets only when the source change requires it.
+- These rules do not relax root security, dependency, locale, or container
+  constraints.

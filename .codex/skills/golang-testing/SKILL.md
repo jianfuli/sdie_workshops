@@ -1,42 +1,34 @@
 ---
 name: golang-testing
-description: Gitea Go testing workflow for focused unit tests, SQLite integration tests, fixtures, temporary files, and backend verification.
-metadata:
-  origin: codex-gitea
+description: Add or update Gitea Go unit, SQLite integration, migration, permission, and repository-state tests. Use when changing Go test files, fixtures, test helpers, or when backend behavior needs focused automated coverage.
 ---
 
 # Gitea Go Testing
 
-Use this skill when writing or updating Go tests.
+## Read First
 
-## Test Selection
+- Read the root and `tests/AGENTS.md` when working under `tests/`.
+- Read nearby tests, fixtures, and helpers before creating setup code.
+- Read `tests/integration/README.md` for integration-specific behavior.
 
-- Package/unit behavior: `make test#TestName`.
-- Broader backend confidence: `make test-backend`.
-- API or full application behavior: `make test-sqlite#TestName`.
-- Migration behavior: use the migration-specific make targets when relevant.
+## Constraints
 
-Prefer focused tests while developing, then broaden only when the changed surface
-or risk warrants it.
+- Prefer focused, deterministic assertions that diagnose the failed behavior.
+- Use table-driven cases when they improve clarity rather than hide setup.
+- Reuse existing database, repository, user, permission, and request helpers.
+- Avoid arbitrary sleeps; wait on deterministic state where possible.
+- Write repositories, indexes, and artifacts only to temporary or configured
+  test directories.
+- Do not hide test-created source-tree files in `.gitignore`.
+- Use SQLite as the first integration target, then broaden only for a concrete
+  database-specific risk.
 
-## Test Style
+## Verification
 
-- Follow nearby test helpers and fixture patterns.
-- Use table-driven tests when they make cases clearer.
-- Keep assertions specific enough to diagnose failures.
-- Avoid sleeps and timing-sensitive tests when a deterministic condition is
-  available.
-- Use temporary directories for generated repositories, indexes, and files.
-- Do not let tests write untracked files into the source tree.
+Use `verification-loop` to select focused unit, integration, or migration
+commands. All commands must use the root container workflow.
 
-## Integration Tests
+## Completion Output
 
-- SQLite is the default first integration target.
-- Add integration coverage for API, permissions, repository state, migrations,
-  and cross-layer behavior.
-- Reuse existing helpers in `tests/integration` before adding new setup code.
-
-## Final Check
-
-If tests unexpectedly modify the worktree, fix the test setup. Do not hide the
-result by adding files to `.gitignore`.
+Report covered behavior and edge cases, test command results, and database or
+environment coverage not exercised.

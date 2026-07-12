@@ -1,41 +1,40 @@
 ---
 name: gitea-agent-retro
-description: Post-task retrospective workflow for deciding when to update AGENTS.md or project skills after repeated Codex mistakes.
-metadata:
-  origin: codex-gitea
+description: Convert repeated Codex failures in this Gitea repository into the smallest durable guidance change. Use after the same correction recurs, a repository-specific rule caused rework, or harness instructions have drifted from repository facts.
 ---
 
 # Gitea Agent Retrospective
 
-Use this skill after a task when Codex repeated a mistake or the user had to
-give the same correction again.
+## Read First
 
-## When To Update Guidance
+- Read the applicable `AGENTS.md` and skill.
+- Identify concrete repeated failures, corrections, or stale references.
+- Confirm the proposed rule against repository code, tests, `Makefile`, and
+  contributor documentation.
 
-Update `AGENTS.md` or a skill only when:
+## Promotion Rules
 
-- The same issue has happened more than once.
-- The fix is durable and repo-specific.
-- The guidance would have prevented real rework.
-- The rule is short enough to stay useful.
+Add guidance only when the issue is repeated, durable, repository-specific,
+and likely to prevent real rework.
 
-Do not add one-off preferences, task-specific details, or obvious engineering
-advice.
+- Root `AGENTS.md`: short constraints that apply to nearly every task.
+- Nested `AGENTS.md`: subtree-only constraints.
+- Skill: repeatable workflow, selection logic, checks, and output expectations.
+- ADR: one durable product or technical decision and its alternatives.
+- `.codex/rules`: approval behavior for commands outside the sandbox.
+- `.codex/config.toml`: runtime defaults only.
 
-## Where Guidance Belongs
+Do not copy rules already enforced by a reliable existing linter unless the
+agent must know the rule before choosing an approach. Do not add one-off task
+details, temporary environment state, or generic engineering advice.
 
-- Root `AGENTS.md`: every-task repo conventions, commands, constraints, and done
-  criteria.
-- Nested `AGENTS.md`: subtree-specific rules.
-- Skill: repeatable workflow with steps, checks, and output expectations.
-- `.codex/rules`: command approval behavior outside the sandbox.
-- `.codex/config.toml`: Codex runtime defaults.
+## Verification
 
-## Retro Output
+Check that the new guidance has one owner, does not conflict with nearer
+instructions, uses container commands, and links to repository facts rather
+than duplicating large documents.
 
-When recommending an update, provide:
+## Completion Output
 
-- The repeated failure.
-- The smallest guidance change.
-- The target file.
-- Why it belongs there instead of another layer.
+State the repeated failure, smallest guidance change, target file, evidence,
+and why that layer owns the rule.

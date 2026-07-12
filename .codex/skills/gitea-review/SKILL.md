@@ -1,43 +1,34 @@
 ---
 name: gitea-review
-description: Gitea-focused code review workflow for correctness, security, compatibility, missing tests, generated files, dependency drift, and PR readiness.
-metadata:
-  origin: codex-gitea
+description: Review Gitea changes for correctness, security, compatibility, permissions, missing tests, generated outputs, dependency drift, and PR readiness. Use when the user requests a review or before finalizing a broad or risky change.
 ---
 
 # Gitea Review
 
-Use this skill for PR review, local diff review, commit review, or pre-submit
-self-review.
+## Read First
+
+- Read the root and nearest nested `AGENTS.md`.
+- Inspect the complete diff, nearby code, tests, and applicable decisions.
+- Load a domain skill only when the diff enters that domain.
 
 ## Review Priorities
 
-Report findings first, ordered by severity:
+1. Correctness and regression risk.
+2. Authorization, visibility, ownership, secret handling, and input boundaries.
+3. API, database, configuration, Git, and user-facing compatibility.
+4. Missing or weak tests.
+5. Generated files, locales, dependencies, and unrelated churn.
 
-- Correctness bugs and behavior regressions.
-- Security, authorization, visibility, ownership, and secret-handling issues.
-- API or database compatibility risks.
-- Missing or insufficient tests for changed behavior.
-- Generated-file, locale, or dependency drift.
-- Maintainability issues that materially increase future risk.
+Distinguish defects from preferences. Ground every finding in a concrete
+behavior and tight file/line reference. Do not modify code during a review-only
+request.
 
-Do not lead with style-only feedback unless it blocks project checks.
+## Verification
 
-## What To Inspect
+Use `verification-loop` if checks are authorized. Review generated output and
+dependency drift even when tests are not run.
 
-- Route, service, model, and permission boundaries.
-- Error handling and user-visible messages.
-- Database migrations and rollback/compatibility assumptions.
-- API response compatibility and Swagger updates.
-- Frontend accessibility, state, and template contracts.
-- Test coverage and whether the selected tests match the risk.
+## Completion Output
 
-## Output
-
-Use concise review format:
-
-- Findings with file and line references when possible.
-- Open questions or assumptions.
-- Brief summary only after findings.
-
-If no actionable issues are found, say so and name any residual test gap.
+Lead with findings ordered by severity, then open questions and test gaps. Say
+explicitly when there are no findings and identify residual risk.

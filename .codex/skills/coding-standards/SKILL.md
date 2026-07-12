@@ -1,43 +1,36 @@
 ---
 name: coding-standards
-description: Gitea repository coding standards for scoped changes, readability, dependency discipline, generated files, locales, and final diff review.
-metadata:
-  origin: codex-gitea
+description: Apply Gitea's cross-cutting repository standards to implementation, refactoring, documentation, and review work. Use for any code change that needs scope control, dependency discipline, generated-file handling, locale policy, or final diff review.
 ---
 
 # Gitea Coding Standards
 
-Use this skill for cross-cutting code quality guidance in this repository. Use
-more specific skills for Go, Vue/frontend, API, database, security, or testing
-details.
+## Read First
 
-## Baseline Principles
+- Read the root and nearest nested `AGENTS.md`.
+- Read nearby implementation and tests.
+- Consult `CONTRIBUTING.md` for contributor policy and `Makefile` for command
+  and generation behavior.
 
-- Read nearby code before editing and follow local patterns.
-- Prefer simple, explicit code over clever abstractions.
-- Keep patches scoped to the requested behavior.
-- Avoid opportunistic refactors and formatting churn.
-- Add abstractions only when they remove real duplication or match an existing
-  project pattern.
-- Preserve existing user or generated changes unless the task requires touching
-  them.
+## Constraints
 
-## Repository Discipline
+- Prefer simple changes that match established package and layer ownership.
+- Avoid unrelated refactors, formatting churn, dependency changes, and broad
+  generated output.
+- Preserve unrelated worktree changes.
+- Do not manually edit non-English locales.
+- Update generated files only when their source changed.
+- Keep authorization, visibility, ownership, and compatibility boundaries
+  unchanged unless the task explicitly changes them.
+- Run every build, test, lint, format, and generation command through
+  `docker compose run --rm dev` as required by the root `AGENTS.md`.
 
-- Do not update dependency files unless the task requires it.
-- Do not manually edit non-English locale files unless explicitly requested.
-- Update generated files only when the related source change requires it.
-- Avoid broad changes in public assets, templates, or snapshots without a clear
-  behavioral reason.
-- New Go files should include the standard Gitea copyright header.
+## Verification
 
-## Review Checklist
+Use `verification-loop` to select checks. Do not duplicate its command matrix
+in this skill.
 
-- Is the change minimal and placed in the right package or layer?
-- Are errors handled with useful context?
-- Are authorization, visibility, and repository/user ownership boundaries
-  preserved?
-- Are tests added or updated for changed behavior?
-- Are generated files, locales, and dependency files either untouched or
-  intentionally changed?
-- Does the final response name the validation that was run?
+## Completion Output
+
+Report the behavioral change, changed surfaces, validation results, skipped
+checks with reasons, and remaining risk.

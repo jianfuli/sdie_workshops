@@ -1,46 +1,36 @@
 ---
 name: vue-patterns
-description: Gitea frontend patterns for Vue 3 components, JavaScript modules, Webpack assets, htmx interactions, Vitest, and Playwright risk checks under web_src.
-metadata:
-  origin: codex-gitea
+description: Implement or review Gitea frontend behavior in Vue 3, plain JavaScript modules, htmx interactions, CSS, Vitest, and related templates under web_src. Use for frontend source changes or frontend unit-test work, not for backend-only tasks.
 ---
 
 # Gitea Frontend Patterns
 
-Use this skill for changes under `web_src/`, related templates, and
-user-visible frontend behavior.
+## Read First
 
-## Project Context
+- Read the root and `web_src/AGENTS.md`.
+- Read nearby JavaScript, Vue, CSS, templates, and tests before selecting an
+  implementation pattern.
+- Consult the frontend development guideline for new or cross-cutting patterns.
 
-- Frontend source lives in `web_src/js` and `web_src/css`.
-- The build uses Webpack.
-- Some UI uses Vue 3 components; other flows use plain JavaScript modules,
-  web components, htmx, and server-rendered templates.
-- Unit tests use Vitest with happy-dom via `make test-frontend`.
-- Browser flow tests use Playwright via `make test-e2e-sqlite#TestName`.
+## Constraints
 
-## Implementation Guidance
+- Use Vue only where the surrounding feature already uses Vue; preserve plain
+  JavaScript or htmx patterns elsewhere.
+- Reuse existing components, utilities, CSS variables, and localization paths.
+- Keep server-rendered behavior and progressive enhancement intact.
+- Preserve semantic HTML, accessible names, keyboard behavior, focus, and
+  responsive layout.
+- Do not add a frontend dependency unless the task explicitly requires it.
+- Do not rebuild public assets unless the source change requires it.
+- Run all frontend build, lint, and test commands through the container
+  workflow.
 
-- Follow nearby components and modules rather than introducing a new directory
-  or state-management pattern.
-- Keep DOM selectors, data attributes, and template contracts stable unless the
-  task requires changing them.
-- Keep CSS changes localized and consistent with existing variables and
-  component structure.
-- Do not introduce a frontend dependency without an explicit task requirement.
-- Preserve accessibility behavior: labels, focus order, keyboard access, and
-  visible states.
-- Avoid rebuilding generated frontend assets unless required by the repo
-  workflow for the changed source.
+## Verification
 
-## Testing
+Prefer Vitest for module and component behavior; use e2e only for cross-page or
+browser-only risk. Use `verification-loop` for command selection.
 
-- Run `make test-frontend` for unit-level frontend changes.
-- Run `make lint-frontend` when JavaScript, Vue, or CSS style risk is present.
-- Use e2e only when user-visible navigation, cross-page interaction, or browser
-  compatibility risk cannot be covered by unit tests.
+## Completion Output
 
-## Final Review
-
-Before finishing, check for unexpected changes under `public/`, generated
-assets, locale files, and snapshots. Report which frontend checks were run.
+Report affected UI behavior, accessibility and compatibility considerations,
+tests, and any generated assets intentionally changed.

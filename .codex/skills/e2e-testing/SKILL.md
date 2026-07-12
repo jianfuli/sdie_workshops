@@ -1,45 +1,33 @@
 ---
 name: e2e-testing
-description: Gitea Playwright e2e testing workflow for tests/e2e, GITEA_URL, focused make targets, artifacts, and flaky-test discipline.
-metadata:
-  origin: codex-gitea
+description: Add, update, debug, or run Gitea Playwright end-to-end tests for visible browser flows and cross-page interactions under tests/e2e. Use only when unit or integration coverage cannot adequately verify the user journey.
 ---
 
 # Gitea E2E Testing
 
-Use this skill for browser-level Gitea behavior, visible UI flows, and
-regression checks that unit or integration tests cannot cover.
+## Read First
 
-## Project Setup
+- Read the root and `tests/AGENTS.md`.
+- Read `tests/e2e/README.md`, nearby `*.test.e2e.js` files, Playwright config,
+  and existing helpers in `tests/e2e/utils_e2e.js`.
 
-- E2E tests live in `tests/e2e/`.
-- Test files match `*.test.e2e.js`.
-- Playwright config defaults to `http://localhost:3000`.
-- Set `GITEA_URL` only when targeting a different running instance.
-- Reports and artifacts belong under the configured `tests/e2e/` artifact
+## Constraints
+
+- Assert visible user behavior rather than internal implementation details.
+- Prefer stable roles, accessible names, and existing selectors.
+- Avoid arbitrary sleeps; wait for a locator, navigation, or response.
+- Keep tests independent and order-insensitive.
+- Store reports, screenshots, snapshots, and artifacts only in configured e2e
   directories.
+- Do not leave focused tests or debug-only output in the diff.
+- Set `GITEA_URL` only when intentionally targeting a non-default instance.
 
-## Commands
+## Verification
 
-- Focused SQLite e2e: `make test-e2e-sqlite#TestName`
-- Full SQLite e2e: `make test-e2e-sqlite`
-- Direct Playwright debugging is acceptable when needed, but prefer make targets
-  for final verification.
+Use `verification-loop` for focused or full SQLite e2e commands. Run them only
+through the container workflow in the root `AGENTS.md`.
 
-## Test Design
+## Completion Output
 
-- Prefer stable locators and visible user behavior over implementation details.
-- Avoid arbitrary sleeps; wait for a specific locator, navigation, or response.
-- Keep tests independent and avoid relying on order.
-- Use existing helpers in `tests/e2e/utils_e2e.js` before adding new helpers.
-- Do not leave focused tests or debug-only artifacts behind.
-
-## When To Use
-
-Run e2e for:
-
-- Login, repository, issue, pull request, package, settings, or admin flows.
-- Browser interaction regressions.
-- Template/frontend changes where unit coverage is insufficient.
-
-Do not run e2e as the default for small backend-only changes.
+Report the journey covered, browser-level assertions, command results,
+artifacts retained intentionally, and remaining cross-browser risk.

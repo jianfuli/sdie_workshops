@@ -1,5 +1,7 @@
 # Project-local Codex command policy.
-# Rules only control commands that need to run outside the sandbox.
+# These rules primarily control commands that need to run outside the sandbox.
+# They do not enforce the container-only workflow inside the sandbox; AGENTS.md
+# and every skill command example must remain consistent with that workflow.
 
 prefix_rule(
     pattern = ["git", "push"],
@@ -17,6 +19,30 @@ prefix_rule(
     pattern = ["rm"],
     decision = "forbidden",
     justification = "Use non-destructive cleanup or ask for explicit approval before deleting files.",
+)
+
+prefix_rule(
+    pattern = ["make"],
+    decision = "prompt",
+    justification = "Project build and verification commands must normally run through the dev container.",
+)
+
+prefix_rule(
+    pattern = ["go"],
+    decision = "prompt",
+    justification = "Host Go execution is outside the repository's container-only workflow.",
+)
+
+prefix_rule(
+    pattern = ["node"],
+    decision = "prompt",
+    justification = "Host Node.js execution is outside the repository's container-only workflow.",
+)
+
+prefix_rule(
+    pattern = ["npm"],
+    decision = "prompt",
+    justification = "Host npm execution is outside the repository's container-only workflow and may change dependencies.",
 )
 
 prefix_rule(
